@@ -1,0 +1,4 @@
+# Fins de ligne Unix obligatoires (un CGI en CRLF renvoie une erreur 500)
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

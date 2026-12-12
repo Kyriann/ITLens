@@ -1,0 +1,124 @@
+# Exemple de vhost Apache pour IT Dashboard.
+# A adapter : ServerName, chemins du certificat, et la/les plage(s) "Require ip"
+# (remplacer partout 10.0.0.0/24 par vos reseaux d'administration).
+
+<VirtualHost *:443>
+    ServerName srv-itlens.corp.example.local
+
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/itlens/itlens.crt
+    SSLCertificateKeyFile /etc/ssl/itlens/itlens.key
+    SSLProtocol -all +TLSv1.2 +TLSv1.3
+    SSLCipherSuite HIGH:!aNULL:!MD5
+
+    Timeout 180
+
+    # --- Durcissement (necessite : sudo a2enmod headers) ---
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    # Polices hebergees localement (dossier fonts/) : aucun domaine externe
+    # autorise. 'unsafe-inline' concerne les styles seulement (le front
+    # utilise des attributs style="...") ; les scripts restent limites a
+    # ./dashboard.js, ce qui bloque un JavaScript injecte dans une donnee.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"
+    ServerSignature Off
+
+    ScriptAlias /itlens/api/refresh /opt/itlens/cgi-bin/refresh.py
+    ScriptAlias /itlens/api/scan /opt/itlens/cgi-bin/scan.py
+    ScriptAlias /itlens/api/spares /opt/itlens/cgi-bin/spares.py
+
+    <Directory /opt/itlens/cgi-bin>
+        Options +ExecCGI
+        AllowOverride None
+        # L'autorisation reelle est dans les <Location> ci-dessous (une
+        # section Location l'emporte sur Directory).
+        Require all denied
+    </Directory>
+
+    # Les CGI : reseau autorise ET compte valide. Adapter la plage
+    # 10.0.0.0/24 au VLAN depuis lequel vous consultez le dashboard.
+    # Plusieurs reseaux : TOUS sur la meme ligne, separes par un espace
+    # (Require ip 10.0.0.0/24 10.0.2.0/24). Dans un <RequireAll>,
+    # deux lignes "Require ip" seraient exigees en meme temps : personne ne
+    # passerait.
+    <Location /itlens/api/refresh>
+        AuthType Basic
+        AuthName "ITLens"
+        AuthUserFile /etc/apache2/.htpasswd-itlens
+        <RequireAll>
+            Require ip 10.0.0.0/24
+            Require valid-user
+        </RequireAll>
+    </Location>
+
+    <Location /itlens/api/scan>
+        AuthType Basic
+        AuthName "ITLens"
+        AuthUserFile /etc/apache2/.htpasswd-itlens
+        <RequireAll>
+            Require ip 10.0.0.0/24
+            Require valid-user
+        </RequireAll>
+    </Location>
+
+    <Location /itlens/api/spares>
+        AuthType Basic
+        AuthName "ITLens"
+        AuthUserFile /etc/apache2/.htpasswd-itlens
+        <RequireAll>
+            Require ip 10.0.0.0/24
+            Require valid-user
+        </RequireAll>
+    </Location>
+
+    # Fichiers JSON generes, deplaces hors de /var/www/itlens (qui ne
+    # garde plus que index.html/dashboard.js/dashboard.css/fonts). Doivent
+    # etre declares AVANT le "Alias /itlens" generique ci-dessous :
+    # Apache priorise le prefixe le plus long au moment du matching, donc
+    # l'ordre d'ecriture n'a pas d'impact reel, mais autant rester lisible.
+    Alias /itlens/data.json /opt/itlens/json/data.json
+    Alias /itlens/backups.json /opt/itlens/json/backups.json
+    Alias /itlens/certs.json /opt/itlens/json/certs.json
+    Alias /itlens/pst_archives.json /opt/itlens/json/pst_archives.json
+    # reports.json rejoint les autres JSON : www-data n'a plus besoin
+    # d'ecrire dans le dossier du front.
+    Alias /itlens/reports.json /opt/itlens/json/reports.json
+    Alias /itlens/servers.json /opt/itlens/json/servers.json
+    Alias /itlens/spares.json /opt/itlens/json/spares.json
+
+    <Directory /opt/itlens/json>
+        Options -Indexes
+        AllowOverride None
+        Require ip 10.0.0.0/24
+    </Directory>
+
+    Alias /itlens /var/www/itlens
+
+    <Directory /var/www/itlens>
+        Options -Indexes
+        DirectoryIndex index.html
+        AllowOverride None
+        Require ip 10.0.0.0/24
+    </Directory>
+
+    # Les .json restent en plus derriere la Basic auth : c'est elle que
+    # dashboard.js utilise comme page de connexion.
+    <FilesMatch "\.json$">
+        AuthType Basic
+        AuthName "ITLens"
+        AuthUserFile /etc/apache2/.htpasswd-itlens
+        <RequireAll>
+            Require ip 10.0.0.0/24
+            Require valid-user
+        </RequireAll>
+        Header set Cache-Control "no-store"
+    </FilesMatch>
+</VirtualHost>
+
+# Le :80 ne sert rien du dashboard, il redirige seulement vers https.
+<VirtualHost *:80>
+    ServerName srv-itlens.corp.example.local
+    Redirect permanent / https://srv-itlens.corp.example.local/
+</VirtualHost>

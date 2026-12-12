@@ -1,0 +1,287 @@
+{
+  "_comment": "Exemple. Liste des serveurs surveilles par check_servers.py (onglet Serveurs). ports = ports attendus ouverts (alerte si ferme). disks = volumes vus localement depuis le serveur ITLens (df). Adresses privees uniquement.",
+  "servers": [
+    {
+      "name": "SRV-DC01",
+      "ip": "10.0.0.25",
+      "group": "Windows",
+      "role": "Active Directory, DNS",
+      "ports": [
+        [
+          53,
+          "DNS"
+        ],
+        [
+          88,
+          "Kerberos"
+        ],
+        [
+          135,
+          "RPC"
+        ],
+        [
+          389,
+          "LDAP"
+        ],
+        [
+          445,
+          "SMB"
+        ],
+        [
+          464,
+          "Kpasswd"
+        ],
+        [
+          636,
+          "LDAPS"
+        ],
+        [
+          3268,
+          "GC"
+        ],
+        [
+          3269,
+          "GC SSL"
+        ],
+        [
+          9389,
+          "AD Web Services"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-DC02",
+      "ip": "10.0.0.35",
+      "group": "Windows",
+      "role": "Contrôleur de domaine secondaire",
+      "ports": [
+        [
+          53,
+          "DNS"
+        ],
+        [
+          88,
+          "Kerberos"
+        ],
+        [
+          135,
+          "RPC"
+        ],
+        [
+          389,
+          "LDAP"
+        ],
+        [
+          445,
+          "SMB"
+        ],
+        [
+          464,
+          "Kpasswd"
+        ],
+        [
+          636,
+          "LDAPS"
+        ],
+        [
+          3268,
+          "GC"
+        ],
+        [
+          3269,
+          "GC SSL"
+        ],
+        [
+          9389,
+          "AD Web Services"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-FILES",
+      "ip": "10.0.0.10",
+      "group": "Windows",
+      "role": "Partages de fichiers",
+      "ports": [
+        [
+          445,
+          "SMB"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ],
+      "disks": [
+        {
+          "path": "/mnt/backups",
+          "label": "Partage des sauvegardes"
+        }
+      ]
+    },
+    {
+      "name": "SRV-MAIL",
+      "ip": "10.0.0.26",
+      "group": "Windows",
+      "role": "Messagerie",
+      "ports": [
+        [
+          443,
+          "HTTPS"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-ERP",
+      "ip": "10.0.0.22",
+      "group": "Windows",
+      "role": "ERP",
+      "ports": [
+        [
+          445,
+          "SMB"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-PDM",
+      "ip": "10.0.0.36",
+      "group": "Windows",
+      "role": "Gestion documentaire",
+      "ports": [
+        [
+          445,
+          "SMB"
+        ],
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-DEVOPS",
+      "ip": "10.0.0.28",
+      "group": "Windows",
+      "role": "Forge logicielle",
+      "ports": [
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-TEST",
+      "ip": "10.0.0.27",
+      "group": "Windows",
+      "role": "Tests",
+      "ports": [
+        [
+          3389,
+          "RDP"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-GLPI",
+      "ip": "10.0.0.37",
+      "group": "Linux",
+      "role": "GLPI",
+      "ports": [
+        [
+          22,
+          "SSH"
+        ],
+        [
+          443,
+          "HTTPS"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-MONITOR",
+      "ip": "10.0.0.38",
+      "group": "Linux",
+      "role": "Supervision",
+      "ports": [
+        [
+          22,
+          "SSH"
+        ],
+        [
+          443,
+          "HTTPS"
+        ]
+      ]
+    },
+    {
+      "name": "SRV-ITLENS",
+      "ip": "10.0.0.39",
+      "group": "Linux",
+      "role": "ITLens",
+      "ports": [
+        [
+          22,
+          "SSH"
+        ],
+        [
+          443,
+          "HTTPS"
+        ]
+      ],
+      "disks": [
+        {
+          "path": "/",
+          "label": "/ (système)"
+        }
+      ]
+    },
+    {
+      "name": "SRV-N8N",
+      "ip": "10.0.0.40",
+      "group": "Linux",
+      "role": "Automatisation",
+      "ports": [
+        [
+          22,
+          "SSH"
+        ],
+        [
+          443,
+          "HTTPS"
+        ]
+      ]
+    },
+    {
+      "name": "Pare-feu",
+      "ip": "10.0.0.2",
+      "group": "Réseau",
+      "role": "Pare-feu",
+      "ports": []
+    },
+    {
+      "name": "Switch cœur",
+      "ip": "10.0.0.254",
+      "group": "Réseau",
+      "role": "Switch cœur",
+      "ports": []
+    }
+  ]
+}

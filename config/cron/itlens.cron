@@ -1,0 +1,18 @@
+# /etc/cron.d/itlens : générateurs de données ITLens (tournent en www-data)
+# Commenter la ligne d'un module que vous n'utilisez pas.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Postes, utilisateurs, téléphones, licences (GLPI) + comptes AD à risque
+0,30 * * * *  www-data  cd /opt/itlens/python && set -a && . ../itlens.env && set +a && python3 generate_dashboard_data.py --out /opt/itlens/json/data.json >> /var/log/itlens/data.log 2>&1
+# État des serveurs
+*/5 * * * *   www-data  cd /opt/itlens/python && set -a && . ../itlens.env && set +a && python3 check_servers.py --out /opt/itlens/json/servers.json >> /var/log/itlens/servers.log 2>&1
+# Sauvegardes
+0 2 * * *     www-data  cd /opt/itlens/python && set -a && . ../itlens.env && set +a && python3 generate_backups_data.py --config /opt/itlens/json/backups_config.json --out /opt/itlens/json/backups.json >> /var/log/itlens/backups.log 2>&1
+# Certificats
+0 3 * * *     www-data  cd /opt/itlens/python && set -a && . ../itlens.env && set +a && python3 scan_certs.py --out /opt/itlens/json/certs.json >> /var/log/itlens/certs.log 2>&1
+# Archives PST
+0 4 * * *     www-data  cd /opt/itlens/python && set -a && . ../itlens.env && set +a && python3 scan_pst.py --out /opt/itlens/json/pst_archives.json >> /var/log/itlens/pst.log 2>&1
+
+# Export AD (si fait sur ce même serveur ; fichier d'environnement séparé, lisible par www-data seulement)
+#15 * * * *   www-data  cd /opt/itlens/ad-export && set -a && . ./ad-export.env && set +a && python3 export_ad_last_logon.py >> /var/log/itlens/ad-export.log 2>&1

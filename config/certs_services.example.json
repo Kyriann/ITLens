@@ -1,0 +1,29 @@
+[
+  {
+    "name": "LDAPS SRV-DC01",
+    "host": "srv-dc01.corp.example.local",
+    "port": 636
+  },
+  {
+    "name": "GLPI",
+    "host": "glpi.corp.example.local",
+    "port": 443
+  },
+  {
+    "name": "ITLens",
+    "host": "srv-itlens.corp.example.local",
+    "port": 443
+  },
+  {
+    "name": "Admin pare-feu",
+    "host": "10.0.0.2",
+    "port": 443,
+    "sni": "firewall.corp.example.local"
+  },
+  {
+    "name": "FTPS (explicite)",
+    "host": "ftp.corp.example.local",
+    "port": 21,
+    "starttls": "ftp"
+  }
+]

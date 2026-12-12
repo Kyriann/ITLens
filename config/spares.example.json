@@ -1,0 +1,74 @@
+{
+  "updated_at": "2026-01-01T00:00:00+01:00",
+  "spare_warn_at": 2,
+  "spares": [
+    {
+      "pn": "100001",
+      "brand": "Constructeur A",
+      "capacity": "300 GB",
+      "count": 3
+    },
+    {
+      "pn": "100002",
+      "brand": "Constructeur A",
+      "capacity": "600 GB",
+      "count": 1
+    },
+    {
+      "pn": "100003",
+      "brand": "Constructeur B",
+      "capacity": "1.2 TB",
+      "count": 0
+    },
+    {
+      "pn": "100004",
+      "brand": "Constructeur B",
+      "capacity": "960 GB SSD",
+      "count": 5
+    }
+  ],
+  "prod": [
+    {
+      "server": "SRV-DC01",
+      "count": 2,
+      "brand": "Constructeur A",
+      "capacity": "300 GB",
+      "pn": "100001"
+    },
+    {
+      "server": "SRV-FILES",
+      "count": 8,
+      "brand": "Constructeur B",
+      "capacity": "1.2 TB",
+      "pn": "100003"
+    },
+    {
+      "server": "SRV-ERP",
+      "count": 4,
+      "brand": "Constructeur A",
+      "capacity": "600 GB",
+      "pn": "100002"
+    },
+    {
+      "server": "SRV-ERP",
+      "count": 2,
+      "brand": "Constructeur B",
+      "capacity": "960 GB SSD",
+      "pn": "100004"
+    },
+    {
+      "server": "SRV-MAIL",
+      "count": 4,
+      "brand": "Constructeur A",
+      "capacity": "300 GB",
+      "pn": "100001"
+    },
+    {
+      "server": "SRV-DEVOPS",
+      "count": 2,
+      "brand": "Constructeur C",
+      "capacity": "480 GB SSD",
+      "pn": "100005"
+    }
+  ]
+}

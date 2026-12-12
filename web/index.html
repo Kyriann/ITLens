@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITLens — Tableau de bord du parc IT</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2352c4b0%22/%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f6b62%22/%3E%0A%3C/linearGradient%3E%0A%3C/defs%3E%0A%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Crect%20x%3D%226%22%20y%3D%227%22%20width%3D%2220%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22/%3E%0A%3Crect%20x%3D%226%22%20y%3D%2214.5%22%20width%3D%2220%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22/%3E%0A%3Crect%20x%3D%226%22%20y%3D%2222%22%20width%3D%2220%22%20height%3D%224%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22/%3E%0A%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23ffffff%22/%3E%0A%3Ccircle%20cx%3D%2210%22%20cy%3D%2217.5%22%20r%3D%221%22%20fill%3D%22%23ffffff%22/%3E%0A%3C/svg%3E">
+<link rel="stylesheet" href="./fonts/fonts.css">
+<link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+<div id="login-gate">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="4.5" width="18" height="5" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="3" y="11" width="18" height="5" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="3" y="17.5" width="18" height="3.2" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <circle cx="6.5" cy="7" r="0.9" fill="#ffffff"/>
+          <circle cx="6.5" cy="13.5" r="0.9" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">ITLens</div>
+        <div class="brand-sub">corp.example.local</div>
+      </div>
+    </div>
+    <h1>Connexion au tableau de bord</h1>
+    <form id="login-form">
+      <div class="login-field">
+        <label for="login-user">Identifiant</label>
+        <input type="text" id="login-user" autocomplete="username" required>
+      </div>
+      <div class="login-field">
+        <label for="login-pass">Mot de passe</label>
+        <input type="password" id="login-pass" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-submit" id="login-submit">Se connecter</button>
+      <div class="login-error" id="login-error">&nbsp;</div>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="app-root" style="display:none">
+  <aside class="sidebar">
+    <div class="brand" id="brand-home" style="cursor:pointer">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="4.5" width="18" height="5" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="3" y="11" width="18" height="5" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="3" y="17.5" width="18" height="3.2" rx="1.4" stroke="#ffffff" stroke-width="1.6"/>
+          <circle cx="6.5" cy="7" r="0.9" fill="#ffffff"/>
+          <circle cx="6.5" cy="13.5" r="0.9" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">ITLens</div>
+        <div class="brand-sub" id="brand-sub">—</div>
+      </div>
+    </div>
+    <div class="global-search">
+      <input type="text" id="global-search-input" placeholder="Rechercher partout…  ( / )" title="Raccourci : touche /" autocomplete="off">
+      <div class="global-search-results" id="global-search-results"></div>
+    </div>
+
+    <nav id="main-nav">
+      <div class="nav-item active" data-view="overview">Vue d'ensemble</div>
+      <div class="nav-item" data-view="computers">Postes <span class="count" id="nav-computers">—</span></div>
+      <div class="nav-item" data-view="users">Utilisateurs <span class="count" id="nav-users">—</span></div>
+      <div class="nav-item" data-view="phones">Téléphones <span class="count" id="nav-phones">—</span></div>
+      <div class="nav-item" data-view="licenses">Licences <span class="count" id="nav-licenses">—</span></div>
+      <div class="nav-item" data-view="backups">Sauvegardes <span class="count" id="nav-backups">—</span></div>
+      <div class="nav-item" data-view="ad-risk">Comptes AD à risque <span class="count" id="nav-ad-risk">—</span></div>
+      <div class="nav-item" data-view="certs">Certificats <span class="count" id="nav-certs">—</span></div>
+      <div class="nav-item" data-view="pst">Archives PST <span class="count" id="nav-pst">—</span></div>
+      <div class="nav-item" data-view="reports">Scans <span class="count" id="nav-reports">—</span></div>
+      <div class="nav-item" data-view="servers">Serveurs <span class="count" id="nav-servers">—</span></div>
+      <div class="nav-item" data-view="spares">Disques spares <span class="count" id="nav-spares">—</span></div>
+      <div class="nav-item" data-view="infra">Infrastructure</div>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="foot-generated">non chargé</span>
+      <div id="nav-order-bar" style="display:flex; gap:10px; margin-top:10px; font-size:11.5px">
+        <span id="nav-order-toggle" style="color:var(--text-faint); cursor:pointer" title="Changer l'ordre des onglets (mémorisé dans ce navigateur)">⇅ Ordre des onglets</span>
+        <span id="nav-order-reset" style="display:none; color:var(--text-faint); cursor:pointer">Par défaut</span>
+      </div>
+      <div style="margin-top:6px; font-size:11.5px">
+        <span class="theme-toggle" id="theme-toggle" role="button" tabindex="0" title="Mémorisé dans ce navigateur">☀ Thème clair</span>
+      </div>
+      <button class="logout-btn" id="logout-link" type="button">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 id="page-title">Vue d'ensemble du parc</h1>
+        <p id="page-subtitle">État consolidé — postes et comptes</p>
+      </div>
+      <div class="page-head-actions">
+        <div class="sync-badge">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">Chargement…</span>
+        </div>
+        <button class="export-btn" id="refresh-btn" type="button">↻ Rafraîchir</button>
+      </div>
+    </div>
+
+    <div class="view active" id="view-overview">
+
+    <div class="stats">
+      <div class="stat" style="--stat-color:#52c4b0" data-view-link="computers" tabindex="0">
+        <div class="stat-label">Postes actifs</div>
+        <div class="stat-value mono" id="stat-computers">—</div>
+        <div class="stat-delta" id="stat-computers-sub">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#d9a441" data-view-link="computers" data-bucket-link="&gt;60j" tabindex="0">
+        <div class="stat-label">Sans inventaire &gt; 60j</div>
+        <div class="stat-value mono" id="stat-stale">—</div>
+        <div class="stat-delta">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#4caf7d" data-view-link="users" tabindex="0">
+        <div class="stat-label">Comptes LDAP dans GLPI</div>
+        <div class="stat-value mono" id="stat-users">—</div>
+        <div class="stat-delta">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#c9557a" data-view-link="ad-risk" tabindex="0">
+        <div class="stat-label">Comptes AD à risque</div>
+        <div class="stat-value mono" id="stat-ad-risk">—</div>
+        <div class="stat-delta" id="stat-ad-risk-sub">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#b98a3a" data-view-link="certs" tabindex="0">
+        <div class="stat-label">Certificats à surveiller</div>
+        <div class="stat-value mono" id="stat-certs">—</div>
+        <div class="stat-delta" id="stat-certs-sub">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#8a6fb0" data-view-link="pst" tabindex="0">
+        <div class="stat-label">Archives PST à supprimer</div>
+        <div class="stat-value mono" id="stat-pst">—</div>
+        <div class="stat-delta" id="stat-pst-sub">&nbsp;</div>
+      </div>
+      <div class="stat" style="--stat-color:#d9634a" data-view-link="servers" tabindex="0">
+        <div class="stat-label">Serveurs en défaut</div>
+        <div class="stat-value mono" id="stat-servers">—</div>
+        <div class="stat-delta" id="stat-servers-sub">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head">
+        <h2>Points d'attention</h2>
+        <span class="sub" id="attention-count"></span>
+      </div>
+      <div id="attention-body"><div class="empty">Chargement…</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>État des sauvegardes</h2>
+        <span class="sub" id="overview-backups-generated"></span>
+      </div>
+      <table id="overview-backups-table" style="display:none">
+        <thead>
+          <tr>
+            <th>Sauvegarde</th>
+            <th>Dernier passage</th>
+            <th>Ancienneté</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="overview-backups-body"></tbody>
+      </table>
+      <div class="empty" id="overview-backups-empty">Aucune donnée de sauvegarde disponible.</div>
+      <div class="panel-foot"><span class="back-link" data-view-link="backups">Voir le détail des sauvegardes →</span></div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head">
+        <h2>Ancienneté du dernier inventaire</h2>
+        <span class="sub">postes</span>
+      </div>
+      <div id="age-body">
+        <div class="empty">—</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head">
+        <h2>Tendance — 30 derniers jours</h2>
+        <span class="sub">postes actifs · comptes LDAP</span>
+      </div>
+      <svg class="trend-svg" id="trend-svg" viewBox="0 0 600 90" preserveAspectRatio="none"></svg>
+      <div class="trend-legend">
+        <span><span class="sw" style="background:var(--accent)"></span>Postes actifs<b id="trend-last-computers"></b></span>
+        <span><span class="sw" style="background:#7aa2c9"></span>Comptes LDAP<b id="trend-last-users"></b></span>
+      </div>
+    </div>
+
+    <div class="note" id="footnote">
+      Ce tableau lit <code>./data.json</code>, généré toutes les 30 minutes par <code>generate_dashboard_data.py</code>
+      (cron sur <code>srv-itlens</code>), ou à la demande via le bouton « Rafraîchir ». Lecture seule de l'API REST
+      de ton GLPI de production — aucune donnée ne transite ailleurs que sur ta propre infrastructure.
+    </div>
+
+    </div><!-- /view-overview -->
+
+    <div class="view" id="view-computers">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="search-row">
+          <input type="text" id="computers-search" placeholder="Rechercher un poste, une entité…">
+          <span class="result-count" id="computers-count">—</span>
+          <button class="export-btn" id="computers-export">Exporter CSV</button>
+        </div>
+        <div class="filter-chips" id="computers-filters">
+          <div class="chip active" data-bucket="all">Tous</div>
+          <div class="chip" data-bucket="0-30j">≤ 30 j</div>
+          <div class="chip" data-bucket="30-60j">30–60 j</div>
+          <div class="chip" data-bucket="&gt;60j">&gt; 60 j</div>
+          <div class="chip" data-bucket="offline" title="Injoignables au dernier ping (génération de data.json)">Hors ligne</div>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Réseau</th>
+                <th class="sortable" data-sort="name">Nom <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="assigned_user">Utilisateur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="entity">Entité <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="serial">N° série <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="days_since_update">Dernier inventaire <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="age_bucket">État <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="computers-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="computers-empty" style="display:none">Aucun poste ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Postes et utilisateurs assignés viennent de l'API GLPI (objets <code>Computer</code>), régénérés toutes les 30
+        minutes ou via « Rafraîchir ». La colonne <strong>Réseau</strong> reflète un ping ICMP fait au moment de cette
+        génération — pas un contrôle en temps réel : survole la LED pour voir le dernier ping réussi. Les tickets
+        ouverts viennent de l'endpoint <code>/Computer/{id}/Ticket</code> de l'API GLPI.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-users">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="search-row">
+          <input type="text" id="users-search" placeholder="Rechercher un identifiant, un nom, une entité…">
+          <span class="result-count" id="users-count">—</span>
+          <button class="export-btn" id="users-export">Exporter CSV</button>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="login">Identifiant <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="fullname">Nom complet <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="computers">Poste(s) <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="entity">Entité <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="authtype">Type <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="phone">Téléphone <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="last_sync">Dernière synchro <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="users-empty" style="display:none">Aucun utilisateur ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Comptes synchronisés depuis l'annuaire AD dans GLPI uniquement (<code>authtype</code> LDAP) — les comptes
+        internes GLPI (<code>glpi</code>, <code>post-only</code>, <code>tech</code>…) sont exclus. Mêmes données que
+        l'onglet Postes : régénérées toutes les 30 minutes ou via « Rafraîchir ».
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-phones">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Téléphones</h2>
+          <span class="sub" id="phones-summary"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="phones-search" placeholder="Rechercher un modèle, un utilisateur, un numéro, un forfait…">
+          <span class="result-count" id="phones-count">—</span>
+          <button class="export-btn" id="phones-export">Exporter CSV</button>
+        </div>
+        <div class="filter-chips" id="phones-filters"></div>
+        <div class="scroll-table">
+          <table id="phones-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Modèle <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="user">Utilisateur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="number">Numéro <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="plan">Forfait <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="os">OS <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="buy_date">Achat <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="state">Statut <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="phones-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="phones-empty" style="display:none">Aucun téléphone ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Téléphones de GLPI (objets <code>Phone</code>), régénérés avec les postes toutes les 30 minutes ou via
+        « Rafraîchir ». Le numéro vient du champ <em>Usager numéro</em>, le forfait du commentaire et la date
+        d'achat de l'onglet <em>Gestion</em>. Un utilisateur en italique n'a pas de compte GLPI rattaché (nom saisi
+        dans le champ <em>Usager</em>). Clic sur une ligne : fiche du téléphone.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-licenses">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Licences</h2>
+          <span class="sub" id="licenses-summary"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="licenses-search" placeholder="Rechercher une licence, un éditeur, un fournisseur…">
+          <span class="result-count" id="licenses-count">—</span>
+          <button class="export-btn" id="licenses-export">Exporter CSV</button>
+        </div>
+        <div class="filter-chips" id="licenses-filters"></div>
+        <div class="scroll-table">
+          <table id="licenses-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Licence <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="manufacturer">Éditeur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="reseller">Fournisseur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="number" style="text-align:right">Nombre <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="unit_price" style="text-align:right">Prix unitaire / an <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="total_price" style="text-align:right">Total / an <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="licenses-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="licenses-empty" style="display:none">Aucune licence ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Licences de GLPI (<em>Gestion &gt; Licences</em>), régénérées avec les postes toutes les 30 minutes ou via
+        « Rafraîchir ». Le total annuel est le champ <em>Valeur</em> de l'onglet <em>Gestion</em> de la licence
+        et le prix unitaire vaut total ÷ nombre (à défaut, prix lu dans le commentaire). Le fournisseur est celui de l'onglet <em>Gestion</em> de la licence ; s'il est vide, il est lu dans le
+        commentaire (« Fournisseur : X ») ou déduit de l'éditeur (variable <code>LICENSE_RESELLERS</code>). Clic sur une ligne : fiche de la licence.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-backups">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>État des sauvegardes</h2>
+          <span class="sub" id="backups-generated"></span>
+        </div>
+        <table id="backups-table" style="display:none">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name">Sauvegarde <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="last_backup">Dernier passage <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="age_hours">Ancienneté <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="size_bytes">Taille <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="status">Statut <span class="arrow">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="backups-body"></tbody>
+        </table>
+        <div class="empty" id="backups-empty">Aucune donnée de sauvegarde disponible.</div>
+      </div>
+      <div class="panel" id="snapshots-panel" style="margin-top:16px">
+        <div class="panel-head">
+          <h2>Snapshots Hyper-V</h2>
+          <span class="sub" id="snapshots-path"></span>
+        </div>
+        <table id="snapshots-table" style="display:none">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="vm">VM <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="last_snapshot">Dernier snapshot <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="age_hours">Ancienneté <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="size_bytes">Taille <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="status">Statut <span class="arrow">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="snapshots-body"></tbody>
+        </table>
+        <div class="empty" id="snapshots-empty">Aucun snapshot Hyper-V trouvé (dossier SNAPSHOT absent ou vide).</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Généré par <code>generate_backups_data.py</code>, une fois par jour à 2h (cron sur <code>srv-itlens</code>),
+        à partir des chemins déclarés dans <code>backups_config.json</code>. Le bouton « Rafraîchir » relance aussi
+        ce script à la demande (ainsi que Certificats et Archives PST — voir ci-dessous), en plus de celui des
+        postes/utilisateurs. Seul l'export AD (onglet Comptes AD à risque) reste piloté uniquement par son propre
+        cron. Les alertes mail peuvent être confiées à un outil externe (par exemple un workflow n8n qui lit ce JSON).
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-ad-risk">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Comptes AD à risque</h2>
+          <span class="sub" id="ad-risk-generated"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="ad-risk-search" placeholder="Rechercher un identifiant, un nom, un groupe, un signal…">
+          <span class="result-count" id="ad-risk-count">—</span>
+          <span class="result-count active-filter" id="ad-risk-filter-indicator" style="display:none" title="Cliquer pour retirer ce filtre"></span>
+          <button class="export-btn" id="ad-risk-export">Exporter CSV</button>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="login">Compte <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="entity">Entité <span class="arrow">↕</span></th>
+                <th class="filterable" data-filter="status">Statut <span class="arrow">▾</span>
+                  <div class="filter-dropdown" data-dropdown="status"></div>
+                </th>
+                <th class="sortable" data-sort="ou">OU <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="last_logon">Dernière connexion AD <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="pwd_last_set">Mot de passe changé le <span class="arrow">↕</span></th>
+                <th class="filterable" data-filter="flags">Signaux <span class="arrow">▾</span>
+                  <div class="filter-dropdown" data-dropdown="flags"></div>
+                </th>
+                <th class="sortable" data-sort="risk_score">Score <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="ad-risk-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="ad-risk-empty" style="display:none">Aucun compte ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Généré par <code>export_ad_last_logon.py</code> (lecture LDAPS directe de l'annuaire, par cron) — <strong>tous</strong> les
+        comptes AD à risque sont listés, pas seulement ceux qui ont une fiche GLPI : un compte de service ou un
+        admin intégré jamais provisionné dans GLPI reste affiché, avec le badge <em>« Pas de fiche GLPI »</em> à la
+        place d'une entité. Quand une correspondance existe, elle est faite par identifiant de connexion. La colonne
+        <strong>OU</strong> est l'unité d'organisation AD qui contient directement le compte (survole la valeur pour
+        voir le chemin complet des OU parentes) — pas l'entité GLPI, qui peut différer. La colonne
+        <strong>Dernière connexion AD</strong> vient de
+        <code>lastLogonTimestamp</code>, répliqué entre contrôleurs mais mis à jour tous les 9 à 14 jours seulement —
+        une approximation suffisante pour repérer un compte dormant, pas une précision à la journée près.
+        <strong>Mot de passe changé le</strong> vient de <code>pwdLastSet</code> : <em>« Mdp trop ancien »</em> signale
+        un mot de passe plus vieux que le seuil indiqué ci-dessus, <em>« Changement de mdp exigé »</em> un compte dont
+        la case « L'utilisateur doit changer le mot de passe à la prochaine ouverture de session » est cochée (AD
+        efface alors la date, d'où « à changer »), y compris juste après une réinitialisation par un admin. Un compte
+        est considéré « dormant » sans connexion depuis le seuil indiqué ci-dessus. Les groupes privilégiés détectés
+        (appartenance <strong>directe</strong>, pas d'imbrication résolue, à Domain Admins et groupes équivalents ;
+        <code>adminCount</code> en filet complémentaire pour les comptes ayant été admin par le passé) restent
+        disponibles dans l'export CSV. Aucune donnée AD n'est modifiée — lecture seule.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-certs">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Certificats</h2>
+          <span class="sub" id="certs-generated"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="certs-search" placeholder="Rechercher un CN, un émetteur, un service, un fichier…">
+          <span class="result-count" id="certs-count">—</span>
+          <button class="export-btn" id="certs-export">Exporter CSV</button>
+        </div>
+        <div class="scroll-table">
+          <table id="certs-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="subject_cn">CN <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="not_after">Expire le <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="days_remaining">Jours restants <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="issuer_cn">Émetteur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="location">Emplacement <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="status">Statut <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="certs-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="certs-empty" style="display:none">Aucun certificat ne correspond à la recherche.</div>
+      </div>
+      <div class="panel" id="certs-errors-panel" style="display:none; margin-top:16px">
+        <div class="panel-head">
+          <h2>Erreurs</h2>
+          <span class="sub" id="certs-errors-count"></span>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr><th>Emplacement</th><th>Erreur</th></tr>
+            </thead>
+            <tbody id="certs-errors-body"></tbody>
+          </table>
+        </div>
+        <div class="note" id="certs-errors" style="margin-top:0; border:none"></div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Généré par <code>scan_certs.py</code> (cron sur <code>srv-itlens</code>, ou à la demande via « Rafraîchir »),
+        en lecture seule. La date d'expiration vient toujours du champ <em>notAfter</em> du certificat, jamais du nom
+        d'un dossier ou d'un fichier. <strong>Services</strong> : connexion TLS à chaque service (liste de
+        <code>certs_services.json</code>) et lecture du certificat réellement présenté ; contrôle du nom dans le
+        SAN, de l'émetteur (CA interne ou CA reconnue) et de la clé (2048 bits minimum). <strong>Fichiers</strong> :
+        <code>.cer</code>/<code>.crt</code>/<code>.pem</code> du partage <code>\\srv-files\partage\IT\Certs</code>
+        (dossiers <code>archive</code> et <code>_old</code> ignorés), chaque certificat d'une chaîne PEM compté à part,
+        clés privées ignorées ; quand un certificat a été renouvelé (même sujet, même émetteur), seul le plus récent
+        est gardé. Jours restants négatifs = expiré. Statuts : « Expiré », « ≤ 30 jours », et « J-60 » / « J-90 » le
+        jour exact de ces échéances. Les alertes mail peuvent être confiées à un outil externe (par exemple un workflow n8n qui lit ce JSON).
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-pst">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Archives PST</h2>
+          <span class="sub" id="pst-generated"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="pst-search" placeholder="Rechercher une personne…">
+          <span class="result-count" id="pst-count">—</span>
+          <button class="export-btn" id="pst-export">Exporter CSV</button>
+        </div>
+        <div class="filter-chips" id="pst-filters">
+          <div class="chip active" data-status="all">Tous</div>
+          <div class="chip" data-status="crit">À supprimer</div>
+          <div class="chip" data-status="warn">À surveiller</div>
+          <div class="chip" data-status="ok">OK</div>
+        </div>
+        <div class="scroll-table">
+          <table id="pst-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="display_name">Personne <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="departure_date">Date de départ <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="delete_due_date">À supprimer le <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="days_remaining">Jours restants <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="size_bytes">Taille <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="status">Statut <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="pst-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="pst-empty" style="display:none">Aucune archive ne correspond à la recherche.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Généré par <code>scan_pst.py</code> (cron sur <code>srv-itlens</code>, ou à la demande via « Rafraîchir »)
+        à partir du partage
+        <code>\\srv-files\archives-pst</code> monté localement en lecture seule. La date de départ est lue dans
+        le nom du fichier/dossier (convention <code>initiale.nom-JJ-MM-AAAA</code>, ex.
+        <code>d.durand-01-01-1999</code>) — toute entrée qui ne suit pas ce format est ignorée par le scan (visible
+        dans les logs cron, pas dans le tableau). La date de suppression est calculée automatiquement : date de
+        départ + 5 ans de rétention. Le statut passe à « À surveiller » 90 jours avant cette échéance, et à
+        « Critique » dès que l'échéance est dépassée — l'archive aurait dû être supprimée. Lecture seule — aucun
+        fichier n'est supprimé automatiquement par ce script, il ne fait que lister. Les alertes mail peuvent être
+        confiées à un outil externe (par exemple un workflow n8n qui lit ce JSON).
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-reports">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Scans de ports</h2>
+          <span class="sub" id="reports-generated"></span>
+        </div>
+        <table id="reports-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Poste</th>
+              <th>Utilisateur</th>
+              <th>Lancé le</th>
+              <th>Statut</th>
+              <th>Ports ouverts</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reports-body"></tbody>
+        </table>
+        <div class="empty" id="reports-empty">Aucun scan lancé pour le moment.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Scan TCP sur une liste de ports courants (pas un scan exhaustif des 65535 ports), en 5 salves d'une dizaine
+        de connexions pour rester léger sur <code>srv-itlens</code>. Se lance uniquement depuis la fiche d'un poste
+        (bouton « Scanner les ports »), jamais automatiquement — un seul scan à la fois.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-servers">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="stats" style="margin-bottom:16px">
+        <div class="stat" style="--stat-color:#4caf7d">
+          <div class="stat-label">En ligne</div>
+          <div class="stat-value mono" id="servers-count-ok">—</div>
+          <div class="stat-delta">tout répond</div>
+        </div>
+        <div class="stat" style="--stat-color:#d9a441">
+          <div class="stat-label">À surveiller</div>
+          <div class="stat-value mono" id="servers-count-warn">—</div>
+          <div class="stat-delta">port fermé, latence, disque</div>
+        </div>
+        <div class="stat" style="--stat-color:#d9634a">
+          <div class="stat-label">Injoignables</div>
+          <div class="stat-value mono" id="servers-count-down">—</div>
+          <div class="stat-delta">ni ping ni port</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>État des serveurs</h2>
+          <span class="sub" id="servers-generated"></span>
+        </div>
+        <div class="filter-chips" id="servers-filters">
+          <div class="chip active" data-state="all">Tous</div>
+          <div class="chip" data-state="problems">En défaut</div>
+          <div class="chip" data-group="Windows">Windows</div>
+          <div class="chip" data-group="Linux">Linux</div>
+          <div class="chip" data-group="Réseau">Réseau</div>
+        </div>
+        <div class="search-row">
+          <input type="text" id="servers-search" placeholder="Rechercher un serveur, une IP, un rôle…">
+          <span class="result-count" id="servers-result-count">—</span>
+        </div>
+        <div class="scroll-table">
+          <table id="servers-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Serveur <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="state">État <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="latency_ms">Latence <span class="arrow">↕</span></th>
+                <th>Ports</th>
+                <th>Disque</th>
+              </tr>
+            </thead>
+            <tbody id="servers-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="servers-empty" style="display:none">Aucun serveur ne correspond.</div>
+      </div>
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Généré par <code>check_servers.py</code> toutes les 5 minutes sur <code>srv-itlens</code> (et par « Rafraîchir »),
+        la page relit le résultat chaque minute. Pour chaque serveur : <strong>ping</strong> (3 paquets, latence
+        moyenne) puis simple <strong>connexion TCP</strong> (aucune donnée envoyée, aucun identifiant). Ports du rôle
+        (en <span style="color:var(--ok)">vert</span> / <span style="color:var(--crit)">rouge</span>) : attendus ouverts,
+        un port fermé passe le serveur en orange. Ports relevés sur tous les serveurs (22, 80, 443, 445, 3389 ; bases 1433, 3306, 5432, 1521 ;
+        à risque 21, 23, 139, 5900, 6379, 27017, 9200 ; administration 5985, 5986, 8080, 8443 ; agent Checkmk 6556) : en gris s'ils sont ouverts, listés en « fermés » sinon, sans alerte. Un serveur Windows qui bloque le ping mais répond sur ses ports reste vert (ping « bloqué »).
+        <strong>Disque</strong> : seulement les volumes visibles depuis <code>srv-itlens</code> (son <code>/</code> et le
+        partage de SRV-FILES), orange à 85 %, rouge à 95 %. « depuis » sous l'état = depuis quand le serveur est dans cet état.
+        La liste des serveurs et des ports est dans <code>check_servers.py</code> (DEFAULT_SERVERS) ou dans
+        <code>servers_config.json</code>.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-spares">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="stats" style="margin-bottom:16px">
+        <div class="stat" style="--stat-color:#52c4b0">
+          <div class="stat-label">Disques en spare</div>
+          <div class="stat-value mono" id="spares-total-spare">—</div>
+          <div class="stat-delta" id="spares-total-spare-sub">&nbsp;</div>
+        </div>
+        <div class="stat" style="--stat-color:#6f9fd8">
+          <div class="stat-label">Disques en production</div>
+          <div class="stat-value mono" id="spares-total-prod">—</div>
+          <div class="stat-delta" id="spares-total-prod-sub">&nbsp;</div>
+        </div>
+        <div class="stat" style="--stat-color:#d9634a">
+          <div class="stat-label">Références sans spare</div>
+          <div class="stat-value mono" id="spares-count-crit">—</div>
+          <div class="stat-delta">utilisées en prod, stock à 0</div>
+        </div>
+        <div class="stat" style="--stat-color:#d9a441">
+          <div class="stat-label">Stock bas</div>
+          <div class="stat-value mono" id="spares-count-warn">—</div>
+          <div class="stat-delta" id="spares-count-warn-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-head">
+          <h2>Couverture par référence (P/N)</h2>
+          <span class="sub" id="spares-generated"></span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="spares-search" placeholder="Filtrer par P/N, serveur, capacité…">
+          <span class="result-count" id="spares-result-count">—</span>
+        </div>
+        <div class="scroll-table">
+          <table id="spares-pn-table" style="display:none">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="pn">P/N <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="capacity">Capacité <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="spare">Spare <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="prod">En prod <span class="arrow">↕</span></th>
+                <th>Serveurs</th>
+                <th class="sortable" data-sort="state">État <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="spares-pn-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="spares-empty" style="display:none">Aucune référence ne correspond.</div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-head">
+          <h2>Ajouter un disque</h2>
+          <span class="sub">nouvelle référence en stock, ou disques montés sur un serveur</span>
+        </div>
+        <form class="spare-form" id="spare-add-form" autocomplete="off">
+          <label>Destination
+            <select id="spare-add-list">
+              <option value="spares">Stock spare</option>
+              <option value="prod">Serveur (prod)</option>
+            </select>
+          </label>
+          <label id="spare-add-server-wrap" style="display:none">Serveur
+            <input type="text" id="spare-add-server" list="spare-servers-list" placeholder="SRV-…" maxlength="64">
+          </label>
+          <label>P/N
+            <input type="text" id="spare-add-pn" list="spare-pn-list" placeholder="123457" maxlength="40" required>
+          </label>
+          <label>Marque
+            <input type="text" id="spare-add-brand" value="HP" maxlength="32">
+          </label>
+          <label>Capacité
+            <input type="text" id="spare-add-capacity" list="spare-cap-list" placeholder="300 GB" maxlength="32">
+          </label>
+          <label>Nombre
+            <input type="number" id="spare-add-count" value="1" min="0" max="999" step="1" required>
+          </label>
+          <button type="submit" class="export-btn" id="spare-add-submit">+ Ajouter</button>
+          <datalist id="spare-servers-list"></datalist>
+          <datalist id="spare-pn-list"></datalist>
+          <datalist id="spare-cap-list"></datalist>
+        </form>
+      </div>
+
+      <div class="lower-grid spares-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Spare</h2>
+            <span class="sub" id="spares-stock-count"></span>
+          </div>
+          <div class="scroll-table">
+            <table>
+              <thead><tr><th>Nombre</th><th>Marque</th><th>Capacité</th><th>P/N</th></tr></thead>
+              <tbody id="spares-stock-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Prod</h2>
+            <span class="sub" id="spares-prod-count"></span>
+          </div>
+          <div class="scroll-table">
+            <table>
+              <thead><tr><th>Serveur</th><th>Nombre</th><th>Marque</th><th>Capacité</th><th>P/N</th></tr></thead>
+              <tbody id="spares-prod-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Lues dans <code>/opt/itlens/json/spares.json</code> : <code>spares</code> = le stock (une ligne par P/N),
+        <code>prod</code> = les disques montés (une ligne par serveur et par P/N). Les boutons <strong>+</strong> / <strong>−</strong>
+        ajoutent ou retirent un disque et enregistrent aussitôt (script <code>spares.py</code>), chaque modification est tracée
+        avec le compte et l'heure dans <code>spares_history.jsonl</code>. « Ajouter un disque » crée une nouvelle ligne (nouvelle référence en stock, ou disques sur un serveur) ;
+        un P/N déjà connu remplit la marque et la capacité. Une ligne ramenée à 0 peut être supprimée avec ×.
+        Spare et prod sont rapprochés par <strong>P/N</strong> : la couleur du P/N est celle de sa couverture,
+        <span style="color:var(--crit)">rouge</span> si la référence tourne en prod sans aucun spare,
+        <span style="color:var(--warn)">orange</span> s'il reste 1 ou 2 spares (seuil <code>spare_warn_at</code> dans le fichier, 2 par défaut, ou <code>warn_at</code> sur une ligne de spare),
+        <span style="color:var(--ok)">vert</span> au-dessus, gris pour un spare qu'aucun serveur n'utilise.
+        Une capacité différente entre spare et prod pour un même P/N est signalée. Un clic sur un P/N ou un serveur filtre les tableaux.
+        </div>
+      </details>
+    </div>
+
+    <div class="view" id="view-infra">
+      <span class="back-link" data-back>← Retour à la vue d'ensemble</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Cartographie réseau</h2>
+          <span class="sub">exemple à adapter</span>
+        </div>
+        <div class="infra-wrap">
+          <svg class="infra-svg infra-svg-net" viewBox="0 0 1540 580" role="img" aria-labelledby="infra-net-title">
+            <title id="infra-net-title">Cartographie réseau Entreprise</title>
+            <defs>
+            <symbol id="ic-server" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="2"/><rect x="4" y="13.5" width="16" height="7" rx="2"/><path d="M8 7h.01M8 17h.01M12 7h4M12 17h4"/></symbol>
+            <symbol id="ic-switch" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h.01M9.5 12h.01M13 12h.01M16.5 12h.01"/></symbol>
+            <symbol id="ic-firewall" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 9.5h18M3 14.5h18M9 4.5v5M15 9.5v5M9 14.5v5"/></symbol>
+            <symbol id="ic-router" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9M13.5 9l3 3-3 3M12 7.5v9"/></symbol>
+            <symbol id="ic-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.5 7.5 0 0 1 11 0M9.5 16a3.2 3.2 0 0 1 5 0"/><path d="M12 19.2h.01"/></symbol>
+            <symbol id="ic-laptop" viewBox="0 0 24 24"><rect x="5" y="5.5" width="14" height="10" rx="1.5"/><path d="M2.5 18.5h19"/></symbol>
+            <symbol id="ic-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4.2 4.2 0 0 0 .6-8.35A6 6 0 0 0 6.2 9.6 4.45 4.45 0 0 0 7 18.5z"/></symbol>
+            <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 2.6 14.5 0 17M12 3.5c-2.6 2.5-2.6 14.5 0 17"/></symbol>
+            <symbol id="ic-building" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1"/><path d="M9.5 7.5h1M13.5 7.5h1M9.5 11h1M13.5 11h1M9.5 14.5h1M13.5 14.5h1M11 20.5v-3h2v3"/></symbol>
+            <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2"/></symbol>
+            <pattern id="infra-dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="infra-dot"/></pattern>
+            </defs>
+            <rect class="infra-bg" x="0" y="0" width="1540" height="580" fill="url(#infra-dots)"/>
+            <g class="infra-zone"><rect x="20" y="20" width="598" height="540" rx="14"/><text class="infra-zone-title" x="40" y="48">Serveurs Entreprise</text><text class="infra-zone-count" x="598" y="48" text-anchor="end">13 serveurs</text></g>
+            <text class="infra-group" x="40" y="78">Windows Server · 9</text>
+            <text class="infra-group" x="40" y="366">VM Linux · 4</text>
+            <path class="infra-wire" d="M618,290 H680"/>
+            <path class="infra-wire" d="M765,212 V262"/>
+            <path class="infra-wire" d="M765,318 V342"/>
+            <path class="infra-wire" d="M850,290 H890"/>
+            <path class="infra-wire" d="M1040,290 H1080"/>
+            <path class="infra-wire" d="M1220,280 C1238,280 1238,198 1255,198"/>
+            <path class="infra-wire" d="M1220,300 C1238,300 1238,382 1255,382"/>
+            <path class="infra-wire infra-wire-backup" d="M1330,226 V354"/>
+            <path class="infra-wire" d="M1405,198 C1415,198 1415,280 1425,280"/>
+            <path class="infra-wire" d="M1405,382 C1415,382 1415,300 1425,300"/>
+            <path class="infra-wire" d="M1480,110 V76"/>
+            <path class="infra-wire" d="M1405,68 H1425"/>
+            <path class="infra-radio" d="M1480,262 L1471,226 L1489,202 L1480,166"/>
+            <path class="infra-vpn" d="M1255,68 H1150 V290 H632"/>
+            <path class="infra-vpn-flow" d="M1255,68 H1150 V290 H632"/>
+            <path class="infra-vpn-head" d="M634,280 L620,290 L634,300 z"/>
+            <text class="infra-label" x="1140" y="170" text-anchor="end">tunnel VPN</text><text class="infra-label" x="1140" y="184" text-anchor="end">via le pare-feu</text>
+            <g class="infra-node infra-srv infra-win infra-link" data-view-link="ad-risk"><rect x="36" y="88" width="182" height="76" rx="8"/><path class="infra-stripe" d="M37.5,100 V152"/><use href="#ic-server" class="infra-icon" x="48" y="101" width="22" height="22"/><text class="infra-title" x="78" y="117">SRV-DC01</text><text class="infra-sub" x="78" y="135">2014 / W2012 · AD</text><text class="infra-ip" x="78" y="152">10.0.0.25</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="228" y="88" width="182" height="76" rx="8"/><path class="infra-stripe" d="M229.5,100 V152"/><use href="#ic-server" class="infra-icon" x="240" y="101" width="22" height="22"/><text class="infra-title" x="270" y="117">SRV-DC02</text><text class="infra-sub" x="270" y="135">2014 / W2012</text><text class="infra-ip" x="270" y="152">10.0.0.35</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="420" y="88" width="182" height="76" rx="8"/><path class="infra-stripe" d="M421.5,100 V152"/><use href="#ic-server" class="infra-icon" x="432" y="101" width="22" height="22"/><text class="infra-title" x="462" y="117">SRV-ERP</text><text class="infra-sub" x="462" y="135">virtuel · W2012</text><text class="infra-ip" x="462" y="152">10.0.0.22</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="36" y="176" width="182" height="76" rx="8"/><path class="infra-stripe" d="M37.5,188 V240"/><use href="#ic-server" class="infra-icon" x="48" y="189" width="22" height="22"/><text class="infra-title" x="78" y="205">SRV-PDM</text><text class="infra-sub" x="78" y="223">W2012</text><text class="infra-ip" x="78" y="240">10.0.0.36</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="228" y="176" width="182" height="76" rx="8"/><path class="infra-stripe" d="M229.5,188 V240"/><use href="#ic-server" class="infra-icon" x="240" y="189" width="22" height="22"/><text class="infra-title" x="270" y="205">SRV-BUILD</text><text class="infra-sub" x="270" y="223">2014 / W2016</text><text class="infra-ip" x="270" y="240">10.0.0.29</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="420" y="176" width="182" height="76" rx="8"/><path class="infra-stripe" d="M421.5,188 V240"/><use href="#ic-server" class="infra-icon" x="432" y="189" width="22" height="22"/><text class="infra-title" x="462" y="205">SRV-DEVOPS</text><text class="infra-sub" x="462" y="223">2014 / W2016</text><text class="infra-ip" x="462" y="240">10.0.0.28</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="36" y="264" width="182" height="76" rx="8"/><path class="infra-stripe" d="M37.5,276 V328"/><use href="#ic-server" class="infra-icon" x="48" y="277" width="22" height="22"/><text class="infra-title" x="78" y="293">SRV-TEST</text><text class="infra-sub" x="78" y="311">2014 / W2016</text><text class="infra-ip" x="78" y="328">10.0.0.27</text></g>
+            <g class="infra-node infra-srv infra-win infra-link" data-view-link="backups"><rect x="228" y="264" width="182" height="76" rx="8"/><path class="infra-stripe" d="M229.5,276 V328"/><use href="#ic-server" class="infra-icon" x="240" y="277" width="22" height="22"/><text class="infra-title" x="270" y="293">SRV-FILES</text><text class="infra-sub" x="270" y="311">2021 / W2016</text><text class="infra-ip" x="270" y="328">10.0.0.10</text></g>
+            <g class="infra-node infra-srv infra-win"><rect x="420" y="264" width="182" height="76" rx="8"/><path class="infra-stripe" d="M421.5,276 V328"/><use href="#ic-server" class="infra-icon" x="432" y="277" width="22" height="22"/><text class="infra-title" x="462" y="293">SRV-MAIL</text><text class="infra-sub" x="462" y="311">2014 / W2012</text><text class="infra-ip" x="462" y="328">10.0.0.26</text></g>
+            <g class="infra-node infra-srv infra-lnx"><rect x="36" y="376" width="182" height="76" rx="8"/><path class="infra-stripe" d="M37.5,388 V440"/><use href="#ic-server" class="infra-icon" x="48" y="389" width="22" height="22"/><text class="infra-title" x="78" y="405">SRV-GLPI</text><text class="infra-sub" x="78" y="423">VM Linux · GLPI</text><text class="infra-ip" x="78" y="440">10.0.0.37</text></g>
+            <g class="infra-node infra-srv infra-lnx"><rect x="228" y="376" width="182" height="76" rx="8"/><path class="infra-stripe" d="M229.5,388 V440"/><use href="#ic-server" class="infra-icon" x="240" y="389" width="22" height="22"/><text class="infra-title" x="270" y="405">SRV-ITLENS</text><text class="infra-sub" x="270" y="423">VM Linux · dashboard</text><text class="infra-ip" x="270" y="440">10.0.0.39</text></g>
+            <g class="infra-node infra-srv infra-lnx"><rect x="420" y="376" width="182" height="76" rx="8"/><path class="infra-stripe" d="M421.5,388 V440"/><use href="#ic-server" class="infra-icon" x="432" y="389" width="22" height="22"/><text class="infra-title" x="462" y="405">SRV-MONITOR</text><text class="infra-sub" x="462" y="423">VM Linux</text><text class="infra-ip" x="462" y="440">10.0.0.38</text></g>
+            <g class="infra-node infra-srv infra-lnx"><rect x="36" y="464" width="182" height="76" rx="8"/><path class="infra-stripe" d="M37.5,476 V528"/><use href="#ic-server" class="infra-icon" x="48" y="477" width="22" height="22"/><text class="infra-title" x="78" y="493">SRV-N8N</text><text class="infra-sub" x="78" y="511">VM Linux · n8n</text><text class="infra-ip" x="78" y="528">10.0.0.40</text></g>
+            <g class="infra-node infra-dev "><rect x="680" y="142" width="170" height="70" rx="10"/><use href="#ic-wifi" class="infra-icon" x="692" y="165" width="24" height="24"/><text class="infra-title" x="724" y="165">WIFI-AP (WPA2)</text><text class="infra-sub" x="724" y="182">Bornes Wi-Fi</text><text class="infra-sub" x="724" y="196">10.0.0.50 à .54</text></g>
+            <g class="infra-node infra-dev infra-core"><rect x="680" y="262" width="170" height="56" rx="10"/><use href="#ic-switch" class="infra-icon" x="692" y="278" width="24" height="24"/><text class="infra-title" x="724" y="286">Switch cœur</text><text class="infra-sub" x="724" y="303">10.0.0.254</text></g>
+            <g class="infra-node infra-dev infra-link" data-view-link="computers"><rect x="680" y="342" width="170" height="56" rx="10"/><use href="#ic-laptop" class="infra-icon" x="692" y="358" width="24" height="24"/><text class="infra-title" x="724" y="366">LAN Entreprise</text><text class="infra-sub" x="724" y="383">postes du parc</text></g>
+            <g class="infra-node infra-dev "><rect x="890" y="262" width="150" height="56" rx="10"/><use href="#ic-switch" class="infra-icon" x="902" y="278" width="24" height="24"/><text class="infra-title" x="934" y="286">Switch DMZ</text><text class="infra-sub" x="934" y="303">10.0.0.250</text></g>
+            <g class="infra-node infra-dev infra-fw"><rect x="1080" y="262" width="140" height="56" rx="10"/><use href="#ic-firewall" class="infra-icon" x="1092" y="278" width="24" height="24"/><text class="infra-title" x="1124" y="286">Pare-feu</text><text class="infra-sub" x="1124" y="303">10.0.0.2</text></g>
+            <g class="infra-node infra-dev infra-vpn-box"><rect x="1080" y="40" width="140" height="56" rx="10"/><use href="#ic-lock" class="infra-icon" x="1092" y="56" width="24" height="24"/><text class="infra-title" x="1124" y="72">Accès VPN</text></g>
+            <g class="infra-node infra-dev "><rect x="1255" y="40" width="150" height="56" rx="10"/><use href="#ic-laptop" class="infra-icon" x="1267" y="56" width="24" height="24"/><text class="infra-title" x="1299" y="72">Nomades</text></g>
+            <g class="infra-node infra-dev infra-backup"><rect x="1255" y="170" width="150" height="56" rx="10"/><use href="#ic-router" class="infra-icon" x="1267" y="186" width="24" height="24"/><text class="infra-title" x="1299" y="194">Routeur 4G</text><text class="infra-sub" x="1299" y="211">secours · 30M</text></g>
+            <g class="infra-node infra-dev "><rect x="1255" y="354" width="150" height="56" rx="10"/><use href="#ic-router" class="infra-icon" x="1267" y="370" width="24" height="24"/><text class="infra-title" x="1299" y="378">Routeur fibre</text><text class="infra-sub" x="1299" y="395">100M symétrique</text></g>
+            <g class="infra-node infra-dev "><rect x="1425" y="262" width="110" height="56" rx="10"/><use href="#ic-cloud" class="infra-icon" x="1437" y="278" width="24" height="24"/><text class="infra-title" x="1469" y="286">Lien IP</text><text class="infra-sub" x="1469" y="303">fixe</text></g>
+            <g class="infra-node infra-dev "><rect x="1425" y="110" width="110" height="56" rx="10"/><use href="#ic-building" class="infra-icon" x="1437" y="126" width="24" height="24"/><text class="infra-title" x="1469" y="134">Opérateur</text><text class="infra-sub" x="1469" y="151">radio</text></g>
+            <g class="infra-node infra-dev "><rect x="1425" y="20" width="110" height="56" rx="10"/><use href="#ic-globe" class="infra-icon" x="1437" y="36" width="24" height="24"/><text class="infra-title" x="1469" y="52">Internet</text></g>
+            <g class="infra-legend" transform="translate(680,470)"><path class="infra-stripe infra-win-c" d="M0,0 V14"/><text x="10" y="11">Windows Server</text><path class="infra-stripe infra-lnx-c" d="M130,0 V14"/><text x="140" y="11">VM Linux</text><path class="infra-vpn-leg" d="M226,7 H256"/><text x="264" y="11">tunnel VPN</text><path class="infra-radio" d="M350,12 L356,2 L362,12 L368,2"/><text x="376" y="11">liaison radio</text><path class="infra-wire infra-wire-backup" d="M480,7 H510"/><text x="518" y="11">secours</text><rect class="infra-leg-link" x="600" y="0" width="14" height="14" rx="3"/><text x="622" y="11">cliquable</text></g>
+          </svg>
+        </div>
+      </div>
+
+      <details class="note">
+        <summary>Comment ces données sont produites</summary>
+        <div class="note-body">
+        Schéma statique d'exemple, à redessiner à la main dans <code>index.html</code> (balise <code>&lt;svg class="infra-svg"&gt;</code>) pour votre réseau. Les blocs SRV-DC01, SRV-FILES et
+        LAN Entreprise sont cliquables et ouvrent l'onglet correspondant. L'adresse IP publique du lien opérateur n'est
+        volontairement pas affichée.
+        </div>
+      </details>
+    </div>
+
+  </main>
+
+  <div class="overlay" id="detail-overlay"></div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-head">
+      <div>
+        <h3 id="detail-title">—</h3>
+        <div class="sub" id="detail-subtitle">—</div>
+      </div>
+      <button class="detail-close" id="detail-close">×</button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-foot" id="detail-foot"></div>
+  </div>
+</div>
+
+<div class="toast-zone" id="toast-zone" aria-live="polite"></div>
+<script src="./config.js"></script>
+<script src="./dashboard.js"></script>
+</body>
+</html>

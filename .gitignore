@@ -1,0 +1,26 @@
+# Secrets et configuration locale : ne jamais publier
+*.env
+!*.env.example
+.htpasswd*
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Données générées
+*.json.tmp
+*.lock
+*.jsonl
+demo/www/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

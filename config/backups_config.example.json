@@ -1,0 +1,38 @@
+{
+  "auto_scan_dir": "/mnt/backups",
+  "default_warn_hours": 30,
+  "default_crit_hours": 72,
+  "default_log_filename": "host-info.txt",
+  "overrides": {
+    "GLPI": {
+      "warn_hours": 26,
+      "crit_hours": 48,
+      "size_nightly": true
+    },
+    "ERP": {
+      "log_filename": null,
+      "shallow": true
+    },
+    "AD": {
+      "log_filename": null,
+      "size_total": true
+    }
+  },
+  "exclude": [
+    "tmp",
+    "logs"
+  ],
+  "snapshots": {
+    "dir": "SNAPSHOT",
+    "warn_hours": 2160,
+    "crit_hours": 8760
+  },
+  "extra_targets": [
+    {
+      "name": "Dump SQL",
+      "path_glob": "/srv/dumps/app_*.sql",
+      "warn_hours": 30,
+      "crit_hours": 72
+    }
+  ]
+}
